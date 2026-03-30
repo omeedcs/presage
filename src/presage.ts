@@ -41,3 +41,58 @@ export function text(content: string, font: string, lineHeight: number): HeightF
     return result.height
   }
 }
+
+// --- Combinators ---
+
+export function stack(children: HeightFn[], gap?: number): HeightFn {
+  if (children.length === 0) return () => 0
+  const g = gap ?? 0
+  return (containerWidth: number) => {
+    let total = 0
+    for (let i = 0; i < children.length; i++) {
+      if (i > 0 && g > 0) total += g
+      total += children[i]!(containerWidth)
+    }
+    return total
+  }
+}
+
+export function pad(
+  child: HeightFn,
+  padding: number | { top: number; right: number; bottom: number; left: number },
+): HeightFn {
+  const top = typeof padding === 'number' ? padding : padding.top
+  const right = typeof padding === 'number' ? padding : padding.right
+  const bottom = typeof padding === 'number' ? padding : padding.bottom
+  const left = typeof padding === 'number' ? padding : padding.left
+  const horizontalPadding = left + right
+  const verticalPadding = top + bottom
+  return (containerWidth: number) => {
+    return child(containerWidth - horizontalPadding) + verticalPadding
+  }
+}
+
+export function constrain(
+  child: HeightFn,
+  opts: { minWidth?: number; maxWidth?: number; minHeight?: number; maxHeight?: number },
+): HeightFn {
+  return (containerWidth: number) => {
+    let w = containerWidth
+    if (opts.minWidth !== undefined && w < opts.minWidth) w = opts.minWidth
+    if (opts.maxWidth !== undefined && w > opts.maxWidth) w = opts.maxWidth
+    let h = child(w)
+    if (opts.minHeight !== undefined && h < opts.minHeight) h = opts.minHeight
+    if (opts.maxHeight !== undefined && h > opts.maxHeight) h = opts.maxHeight
+    return h
+  }
+}
+
+export function conditional(
+  test: (width: number) => boolean,
+  thenFn: HeightFn,
+  elseFn: HeightFn,
+): HeightFn {
+  return (containerWidth: number) => {
+    return test(containerWidth) ? thenFn(containerWidth) : elseFn(containerWidth)
+  }
+}

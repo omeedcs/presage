@@ -1,5 +1,5 @@
 import { beforeAll, describe, test, expect } from 'bun:test'
-import { fixed, spacer, image, text } from './presage.js'
+import { fixed, spacer, image, text, stack, pad, constrain, conditional } from './presage.js'
 
 // --- Canvas mock for pretext's prepare() ---
 
@@ -100,5 +100,114 @@ describe('text', () => {
   test('empty text returns zero height', () => {
     const h = text('', '16px Arial', 20)
     expect(h(500)).toBe(0)
+  })
+})
+
+describe('stack', () => {
+  test('sums child heights', () => {
+    const h = stack([fixed(40), fixed(60), fixed(20)])
+    expect(h(500)).toBe(120)
+  })
+
+  test('sums child heights with gap', () => {
+    const h = stack([fixed(40), fixed(60), fixed(20)], 10)
+    // 40 + 10 + 60 + 10 + 20 = 140
+    expect(h(500)).toBe(140)
+  })
+
+  test('single child has no gap', () => {
+    const h = stack([fixed(40)], 10)
+    expect(h(500)).toBe(40)
+  })
+
+  test('empty children returns zero', () => {
+    const h = stack([])
+    expect(h(500)).toBe(0)
+  })
+
+  test('passes container width through to children', () => {
+    const h = stack([image(800, 600), image(400, 200)])
+    // At 400px: image1 = 400*(600/800) = 300, image2 = 400*(200/400) = 200
+    expect(h(400)).toBe(500)
+  })
+})
+
+describe('pad', () => {
+  test('uniform padding adds to height and subtracts from width', () => {
+    // image(800, 600) at effective width (500 - 20 - 20 = 460): 460*(600/800) = 345
+    // Total: 345 + 20 + 20 = 385
+    const h = pad(image(800, 600), 20)
+    expect(h(500)).toBe(385)
+  })
+
+  test('asymmetric padding', () => {
+    // Effective width: 500 - 10 - 30 = 460
+    // image height at 460: 460*(600/800) = 345
+    // Total: 345 + 5 + 15 = 365
+    const h = pad(image(800, 600), { top: 5, right: 30, bottom: 15, left: 10 })
+    expect(h(500)).toBe(365)
+  })
+
+  test('padding with fixed child', () => {
+    const h = pad(fixed(100), 16)
+    // 100 + 16 + 16 = 132
+    expect(h(500)).toBe(132)
+  })
+})
+
+describe('constrain', () => {
+  test('maxWidth clamps the width input', () => {
+    const h = constrain(image(800, 600), { maxWidth: 400 })
+    expect(h(1000)).toBe(300)
+  })
+
+  test('minWidth clamps the width input', () => {
+    const h = constrain(image(800, 600), { minWidth: 300 })
+    expect(h(100)).toBe(225)
+  })
+
+  test('maxHeight clamps the output', () => {
+    const h = constrain(fixed(200), { maxHeight: 150 })
+    expect(h(500)).toBe(150)
+  })
+
+  test('minHeight clamps the output', () => {
+    const h = constrain(fixed(10), { minHeight: 50 })
+    expect(h(500)).toBe(50)
+  })
+
+  test('no constraints passes through', () => {
+    const h = constrain(fixed(100), {})
+    expect(h(500)).toBe(100)
+  })
+})
+
+describe('conditional', () => {
+  test('uses then branch when test is true', () => {
+    const h = conditional(
+      (w) => w >= 600,
+      fixed(100),
+      fixed(200),
+    )
+    expect(h(800)).toBe(100)
+  })
+
+  test('uses else branch when test is false', () => {
+    const h = conditional(
+      (w) => w >= 600,
+      fixed(100),
+      fixed(200),
+    )
+    expect(h(400)).toBe(200)
+  })
+
+  test('passes width through to the chosen branch', () => {
+    const h = conditional(
+      (w) => w >= 600,
+      image(800, 600),
+      fixed(0),
+    )
+    expect(h(800)).toBe(600)
+    expect(h(400)).toBe(0)
   })
 })
