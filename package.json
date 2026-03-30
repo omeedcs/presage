@@ -1,0 +1,36 @@
+{
+  "name": "presage",
+  "version": "0.0.1",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/presage.js",
+  "types": "./dist/presage.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/presage.d.ts",
+      "import": "./dist/presage.js",
+      "default": "./dist/presage.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/presage.test.ts",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build:package": "rm -rf dist && tsc -p tsconfig.build.json",
+    "check": "tsc",
+    "prepack": "rm -rf dist && tsc -p tsconfig.build.json",
+    "start": "HOST=${HOST:-127.0.0.1}; PORT=3001; pids=$(lsof -tiTCP:$PORT -sTCP:LISTEN 2>/dev/null); if [ -n \"$pids\" ]; then kill $pids 2>/dev/null || true; sleep 1; fi; bun pages/*.html pages/demos/*.html --host=$HOST:$PORT"
+  },
+  "peerDependencies": {
+    "@chenglou/pretext": ">=0.0.3"
+  },
+  "devDependencies": {
+    "@chenglou/pretext": "file:../pretext",
+    "@types/bun": "latest",
+    "typescript": "6.0.2"
+  }
+}
