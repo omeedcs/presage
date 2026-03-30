@@ -96,3 +96,6 @@ export function conditional(
     return test(containerWidth) ? thenFn(containerWidth) : elseFn(containerWidth)
   }
 }
+
+export { scrollGeometry } from './scroll.js'
+export type { ScrollGeometry } from './scroll.js'

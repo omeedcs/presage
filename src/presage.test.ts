@@ -1,5 +1,5 @@
 import { beforeAll, describe, test, expect } from 'bun:test'
-import { fixed, spacer, image, text, stack, pad, constrain, conditional } from './presage.js'
+import { fixed, spacer, image, text, stack, pad, constrain, conditional, scrollGeometry } from './presage.js'
 
 // --- Canvas mock for pretext's prepare() ---
 
@@ -209,5 +209,34 @@ describe('conditional', () => {
     )
     expect(h(800)).toBe(600)
     expect(h(400)).toBe(0)
+  })
+})
+
+describe('integration: full API composition', () => {
+  test('chat message card composed and scrolled', () => {
+    const messageCard = pad(stack([
+      fixed(20),
+      fixed(60),
+      image(800, 600),
+    ], 4), 12)
+
+    // At 400px wide: padding shrinks to 376px inner width
+    // fixed: 20
+    // fixed: 60
+    // image at 376px: 376 * (600/800) = 282
+    // gaps: 4 + 4 = 8
+    // padding: 12 + 12 = 24
+    // total: 20 + 60 + 282 + 8 + 24 = 394
+    expect(messageCard(400)).toBe(394)
+
+    const items = Array.from({ length: 5 }, () => messageCard)
+    const geo = scrollGeometry(items, 400)
+
+    expect(geo.totalHeight).toBe(394 * 5)
+    expect(geo.offsetOf(2)).toBe(394 * 2)
+
+    const { start, end } = geo.visibleRange(0, 500)
+    expect(start).toBe(0)
+    expect(end).toBe(2)
   })
 })

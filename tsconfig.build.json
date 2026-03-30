@@ -9,5 +9,5 @@
     "declaration": true
   },
   "include": ["src/**/*.ts"],
-  "exclude": ["src/presage.test.ts"]
+  "exclude": ["src/presage.test.ts", "src/scroll.test.ts"]
 }
