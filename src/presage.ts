@@ -8,6 +8,9 @@
 // pure arithmetic — no DOM reads, no canvas calls, no allocations
 // on the hot path.
 
+import { prepare, layout as pretextLayout } from '@chenglou/pretext'
+import type { PreparedText } from '@chenglou/pretext'
+
 // --- Core type ---
 
 export type HeightFn = (containerWidth: number) => number
@@ -27,5 +30,14 @@ export function image(intrinsicWidth: number, intrinsicHeight: number): HeightFn
   return (containerWidth: number) => {
     const effectiveWidth = Math.min(containerWidth, intrinsicWidth)
     return effectiveWidth * ratio
+  }
+}
+
+export function text(content: string, font: string, lineHeight: number): HeightFn {
+  if (content.length === 0) return () => 0
+  const prepared: PreparedText = prepare(content, font)
+  return (containerWidth: number) => {
+    const result = pretextLayout(prepared, containerWidth, lineHeight)
+    return result.height
   }
 }
