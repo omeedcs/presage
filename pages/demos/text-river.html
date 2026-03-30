@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Text River — Presage Demo</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; background: #0a0a0a; color: #e8e4df; font-family: Georgia, "Times New Roman", serif; }
+    body { overflow-y: auto; }
+
+    #toolbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 16px;
+      background: rgba(10, 10, 10, 0.9); backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    #toolbar button {
+      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #aaa; font-size: 12px; padding: 4px 12px; border-radius: 4px; cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      transition: background 0.15s, color 0.15s;
+    }
+    #toolbar button:hover { background: rgba(255, 255, 255, 0.1); color: #ddd; }
+    #toolbar button.active { background: rgba(124, 179, 245, 0.15); border-color: rgba(124, 179, 245, 0.4); color: #7cb3f5; }
+    #toolbar .separator { width: 1px; height: 20px; background: rgba(255, 255, 255, 0.08); }
+    #perf-counter {
+      margin-left: auto; font-family: "SF Mono", "Fira Code", "Fira Mono", Menlo, monospace;
+      font-size: 12px; color: rgba(255, 255, 255, 0.4);
+    }
+
+    #river {
+      position: relative; max-width: 680px; margin: 0 auto;
+      padding-top: 80px; padding-bottom: 40px; min-height: 100vh;
+    }
+    #text-column { position: relative; }
+
+    .text-line {
+      position: absolute; left: 0; white-space: nowrap;
+      font: 18px/28px Georgia, "Times New Roman", serif; color: #e8e4df;
+      pointer-events: none;
+    }
+
+    .obstacle {
+      position: absolute; cursor: grab;
+      background: rgba(124, 179, 245, 0.08);
+      border: 1px solid rgba(124, 179, 245, 0.3);
+      box-shadow: 0 0 20px rgba(124, 179, 245, 0.1);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .obstacle.circle { border-radius: 50%; }
+    .obstacle.rectangle { border-radius: 8px; }
+    .obstacle.dragging { cursor: grabbing; border-color: rgba(124, 179, 245, 0.6); box-shadow: 0 0 30px rgba(124, 179, 245, 0.2); }
+
+    #paste-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px);
+    }
+    #paste-overlay[hidden] { display: none; }
+    #paste-overlay .inner {
+      position: relative; width: 400px;
+      background: #1a1a1a; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 16px;
+    }
+    #paste-input {
+      width: 100%; height: 240px; resize: vertical;
+      background: #111; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 4px;
+      color: #e8e4df; font: 14px/1.5 Georgia, "Times New Roman", serif; padding: 12px;
+      outline: none;
+    }
+    #paste-input:focus { border-color: rgba(124, 179, 245, 0.4); }
+    #paste-close {
+      position: absolute; top: 8px; right: 8px;
+      background: none; border: none; color: #888; font-size: 18px; cursor: pointer; padding: 4px 8px;
+    }
+    #paste-close:hover { color: #ddd; }
+  </style>
+</head>
+<body>
+  <div id="toolbar">
+    <button id="btn-circle" class="active" title="Circle obstacle">Circle</button>
+    <button id="btn-rect" title="Rectangle obstacle">Rect</button>
+    <div class="separator"></div>
+    <button id="btn-scatter" title="Scatter random obstacles">Scatter</button>
+    <button id="btn-clear" title="Clear all obstacles">Clear</button>
+    <div class="separator"></div>
+    <button id="btn-paste" title="Paste your own text">Paste text</button>
+    <div id="perf-counter">reflow: --</div>
+  </div>
+  <div id="river">
+    <div id="text-column"></div>
+  </div>
+  <div id="paste-overlay" hidden>
+    <div class="inner">
+      <textarea id="paste-input" placeholder="Paste your text here..."></textarea>
+      <button id="paste-close">&#x2715;</button>
+    </div>
+  </div>
+  <script type="module" src="text-river.ts"></script>
+</body>
+</html>
